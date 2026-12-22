@@ -1,6 +1,7 @@
 import type { QueryContext } from "../cloud/Orchestrator";
 import type { BriefingChunk, ReportDomain } from "../cloud/types";
 import "./agent-panel.css";
+import { escapeHtml as escape } from "./safeHtml";
 
 const DOMAIN_LABEL: Record<string, string> = {
   science: "Science & Sky",
@@ -195,8 +196,4 @@ function field(label: string, value: string): string {
       <span class="agent-flabel">${label}</span>
       <span class="agent-fvalue">${value}</span>
     </div>`;
-}
-
-function escape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

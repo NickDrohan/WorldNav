@@ -16,6 +16,7 @@ import type {
   ReportWindow,
 } from "../cloud/types";
 import "./workbench.css";
+import { escapeHtml as escape, safeHref } from "./safeHtml";
 
 /** Fixed row height used by the feed-status virtualizer (must match CSS). */
 const FEED_ROW_H = 30;
@@ -562,11 +563,12 @@ export class Workbench {
     if (!entry) return;
     for (const c of cites) entry.sources.set(c.source, c);
     entry.el.innerHTML = [...entry.sources.values()]
-      .map((c) =>
-        c.link
-          ? `<a class="workbench-cite" href="${encodeURI(c.link)}" target="_blank" rel="noopener" title="${escape(c.title)}">${escape(c.source)}</a>`
-          : `<span class="workbench-cite">${escape(c.source)}</span>`,
-      )
+      .map((c) => {
+        const href = c.link ? safeHref(c.link) : null;
+        return href
+          ? `<a class="workbench-cite" href="${href}" target="_blank" rel="noopener noreferrer" title="${escape(c.title)}">${escape(c.source)}</a>`
+          : `<span class="workbench-cite" title="${escape(c.title)}">${escape(c.source)}</span>`;
+      })
       .join("");
   }
 
@@ -837,13 +839,13 @@ export class Workbench {
       .map(
         (cat) => `
       <div class="workbench-source-cat">
-        <div class="workbench-source-cat-name">${cat.name}</div>
+        <div class="workbench-source-cat-name">${escape(cat.name)}</div>
         ${cat.feeds
           .map(
             (f) => `
-          <div class="workbench-source-item" title="${f.endpoint}">
-            <span class="workbench-source-name">${f.name}</span>
-            <span class="workbench-source-meta">${f.provider} · ${f.format}</span>
+          <div class="workbench-source-item" title="${escape(f.endpoint)}">
+            <span class="workbench-source-name">${escape(f.name)}</span>
+            <span class="workbench-source-meta">${escape(f.provider)} · ${escape(f.format)}</span>
           </div>
         `,
           )
@@ -943,19 +945,12 @@ function feedRowHtml(f: FeedCollectionStat): string {
     detail = `${f.featureCount} rec${f.featureCount === 1 ? "" : "s"}${budget}`;
   }
   return `
-    <div class="workbench-feed-row health-${h} status-${f.status}" style="height:${FEED_ROW_H}px">
+    <div class="workbench-feed-row health-${h} status-${escape(f.status)}" style="height:${FEED_ROW_H}px">
       <span class="workbench-feed-badge">${h}</span>
       <span class="workbench-feed-name">${escape(f.feedId)}</span>
       <span class="workbench-feed-detail">${detail}</span>
       ${retry}
     </div>`;
-}
-
-function escape(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 }
 
 function makeSessionId(): string {
